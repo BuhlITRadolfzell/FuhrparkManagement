@@ -6,12 +6,11 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# 2. Caddy mit dem DNS-Modul des eigenen DNS-Anbieters bauen (für Let's Encrypt per DNS-01)
-FROM caddy:2-builder AS caddy
-ARG DNS_PROVIDER=cloudflare
-RUN xcaddy build --with github.com/caddy-dns/${DNS_PROVIDER}
-
+# 2. Caddy liefert die App aus und leitet API-Aufrufe an Django weiter.
+#    Das Zertifikat kommt vom Container "lego".
 FROM caddy:2-alpine
-COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
 COPY --from=app /app/dist /srv/app
 COPY deploy/caddy/Caddyfile /etc/caddy/Caddyfile
+COPY deploy/caddy/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+CMD ["/usr/local/bin/start.sh"]

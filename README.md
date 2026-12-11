@@ -10,7 +10,7 @@ Webapp für den Fuhrpark: Mitarbeiter melden Mängel an KFZ und Anhängern, ford
 | Backend, API, Verwaltung | Django 5.2 LTS, Django REST Framework | `backend/` |
 | Datenbank | PostgreSQL 17 | Docker |
 | Hintergrundjobs (PDF, Mails, 17-Uhr-Auflösung, AD-Abgleich) | Huey mit Redis | Docker |
-| HTTPS auf Port 8443 | Caddy mit Let's Encrypt (DNS-01) | `deploy/caddy/` |
+| HTTPS auf Port 8443 | Caddy, Zertifikat von Let's Encrypt über lego und die United-Domains-API | `deploy/caddy/`, `deploy/lego/` |
 
 Adressen nach dem Start (Beispiel `fuhrpark.firma.de`):
 
@@ -52,14 +52,15 @@ Voraussetzungen: Ubuntu Server 24.04 LTS (2 vCPU, 4 GB RAM, 50 GB), Docker mit C
 5. Im Browser im LAN `https://<APP_DOMAIN>:8443/verwaltung/` öffnen und mit dem Windows-Konto eines Mitglieds der Gruppe *Fuhrpark Admin* anmelden.
 6. Unter **Einstellungen** die 3 Empfänger und Firmendaten eintragen.
 
-### Zertifikat (Let's Encrypt über DNS)
+### Zertifikat (Let's Encrypt über United Domains)
 
-Weil nur Port 8443 offen ist, bestätigt Let's Encrypt die Domain über einen DNS-Eintrag. Caddy legt diesen automatisch an und erneuert das Zertifikat selbst. Dafür braucht Caddy:
+Weil nur Port 8443 offen ist, bestätigt Let's Encrypt die Domain über einen DNS-Eintrag (DNS-01). Das erledigt der Container `lego` mit der DNS-API von United Domains:
 
-- `DNS_PROVIDER`: Name des passenden Moduls aus <https://github.com/caddy-dns> (z. B. `cloudflare`, `hetzner`, `ionos`, `netcup`, `route53`).
-- `DNS_API_TOKEN`: API-Schlüssel beim DNS-Anbieter mit Recht, TXT-Einträge der Zone zu ändern.
+1. Im United-Domains-Portal einen API-Schlüssel für die DNS-API erzeugen ([Anleitung von United Domains](https://www.united-domains.de/help/faq-article/getting-started-with-the-united-domains-dns-api/)). Er hat die Form `<prefix>.<secret>`.
+2. Den Schlüssel als `UNITEDDOMAINS_API_KEY` in die `.env` eintragen.
+3. Beim ersten Start holt `lego` das Zertifikat (Log: `docker compose logs -f lego`). Caddy wartet so lange und startet danach von selbst.
 
-Manche Module erwarten mehr als einen Wert (z. B. netcup: Kundennummer, API-Key, API-Passwort). Dann die Zeile `dns ...` in `deploy/caddy/Caddyfile` nach der Anleitung des Moduls anpassen.
+`lego` prüft zweimal täglich und erneuert 30 Tage vor Ablauf. Caddy lädt das Zertifikat alle 6 Stunden neu, ein Neustart ist nicht nötig. Zertifikat und ACME-Konto liegen im Volume `zertifikate`.
 
 ### Active Directory
 
@@ -87,7 +88,7 @@ Ein NFC-Tag öffnet den Link immer in Safari. Die Handy-Einrichtung (Bestätigun
   docker run --rm -v fuhrparkmanagement_medien:/m -v "$PWD":/b alpine tar czf /b/medien-$(date +%F).tgz -C /m .
   ```
 - **Update:** `git pull && docker compose up -d --build` (Migrationen laufen beim Start automatisch).
-- **Logs:** `docker compose logs -f web worker caddy`
+- **Logs:** `docker compose logs -f web worker caddy lego`
 - **Verwaltung von außen:** standardmäßig gesperrt (`VERWALTUNG_NETZE`). Von unterwegs per VPN.
 
 ## Entwicklung

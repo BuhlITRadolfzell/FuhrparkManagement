@@ -36,23 +36,32 @@ services:
       - medien:/data/media
     depends_on: [db, redis]
 
+  lego:
+    build:
+      context: .
+      dockerfile: deploy/lego/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - zertifikate:/lego
+
   caddy:
     build:
       context: .
       dockerfile: deploy/caddy/Dockerfile
-      args:
-        DNS_PROVIDER: ${DNS_PROVIDER:-cloudflare}
     restart: unless-stopped
     env_file: .env
     ports:
       - "8443:8443"
     volumes:
+      - zertifikate:/certs:ro
       - caddy_daten:/data
       - caddy_config:/config
-    depends_on: [web]
+    depends_on: [web, lego]
 
 volumes:
   db:
   medien:
+  zertifikate:
   caddy_daten:
   caddy_config:

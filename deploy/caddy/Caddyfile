@@ -1,17 +1,13 @@
 {
-	# Nur Port 8443 ist von außen offen. Port 80/443 werden nicht benötigt,
-	# weil Let's Encrypt die Domain per DNS-Eintrag (DNS-01) prüft.
+	# Nur Port 8443 ist von außen offen. Das Zertifikat holt der Container "lego"
+	# per DNS-Eintrag bei United Domains; Caddy selbst holt keine Zertifikate.
 	https_port 8443
 	http_port 8080
 	auto_https disable_redirects
-	email {$ACME_EMAIL}
 }
 
 {$APP_DOMAIN}:8443 {
-	tls {
-		# Anpassen an den DNS-Anbieter, siehe README (Abschnitt "Zertifikat").
-		dns {$DNS_PROVIDER} {$DNS_API_TOKEN}
-	}
+	tls /certs/certificates/{$APP_DOMAIN}.crt /certs/certificates/{$APP_DOMAIN}.key
 
 	encode zstd gzip
 	request_body {
