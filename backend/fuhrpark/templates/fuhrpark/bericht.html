@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>{{ a.nummer }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+    @bottom-right { content: "Seite " counter(page) " von " counter(pages); font-size: 8pt; color: #666; } }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; color: #111; }
+  header { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 12px; }
+  h1 { font-size: 16pt; margin: 0; }
+  .nr { font-size: 12pt; font-weight: bold; text-align: right; }
+  .dringend { color: #b00020; font-weight: bold; }
+  h2 { font-size: 11pt; margin: 14px 0 4px; border-bottom: 1px solid #ccc; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 3px 4px; vertical-align: top; }
+  td.l { width: 32%; color: #555; }
+  .foto { margin: 8px 0; page-break-inside: avoid; }
+  .foto img { max-width: 100%; max-height: 120mm; }
+  .werkstatt td { border: 1px solid #999; height: 12mm; }
+  .firma { font-size: 8pt; color: #555; white-space: pre-line; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{% if a.art == "mangel" %}Mängelmeldung{% else %}Kundendienst-Anforderung{% endif %}</h1>
+    <div class="firma">{{ einstellungen.firmenname }}{% if einstellungen.firmenadresse %}
+{{ einstellungen.firmenadresse }}{% endif %}</div>
+  </div>
+  <div class="nr">{{ a.nummer }}<br><span style="font-weight:normal;font-size:9pt">{{ a.erstellt_am|date:"d.m.Y H:i" }} Uhr</span>
+    {% if a.dringend %}<br><span class="dringend">DRINGEND – nicht fahrbereit</span>{% endif %}</div>
+</header>
+
+<h2>Gemeldet von</h2>
+<table>
+  <tr><td class="l">Name</td><td>{{ a.melder.anzeigename }}</td></tr>
+  {% if a.melder.handy %}<tr><td class="l">Telefon</td><td>{{ a.melder.handy }}</td></tr>{% endif %}
+  {% if a.melder.e_mail %}<tr><td class="l">E-Mail</td><td>{{ a.melder.e_mail }}</td></tr>{% endif %}
+</table>
+
+<h2>Fahrzeug</h2>
+<table>
+  <tr><td class="l">Kennzeichen</td><td><strong>{{ a.fahrzeug.kennzeichen }}</strong> ({{ a.fahrzeug.get_typ_display }})</td></tr>
+  <tr><td class="l">Hersteller / Modell</td><td>{{ a.fahrzeug.hersteller }} {{ a.fahrzeug.modell }}</td></tr>
+  <tr><td class="l">FIN</td><td>{{ a.fahrzeug.fin }}</td></tr>
+  {% if a.km_stand %}<tr><td class="l">KM-Stand</td><td>{{ a.km_stand }} km</td></tr>{% endif %}
+</table>
+
+{% if a.art == "mangel" %}
+<h2>Mangel</h2>
+<table>
+  <tr><td class="l">Bauteil-Gruppe</td><td>{{ a.defekt.gruppe.name }}</td></tr>
+  <tr><td class="l">Defekt</td><td>{{ a.defekt.name }}</td></tr>
+  {% if a.position %}<tr><td class="l">Position</td><td>{{ a.get_position_display }}</td></tr>{% endif %}
+  <tr><td class="l">Fahrbereit</td><td>{{ a.get_fahrbereit_display }}</td></tr>
+  {% if a.bemerkung %}<tr><td class="l">Bemerkung</td><td>{{ a.bemerkung|linebreaksbr }}</td></tr>{% endif %}
+</table>
+{% else %}
+<h2>Kundendienst</h2>
+<table>
+  <tr><td class="l">Zusätzliche Wünsche</td><td>{% for w in a.kd_wuensche %}{{ w }}{% if not forloop.last %}<br>{% endif %}{% empty %}keine{% endfor %}</td></tr>
+  {% if a.bemerkung %}<tr><td class="l">Bemerkung</td><td>{{ a.bemerkung|linebreaksbr }}</td></tr>{% endif %}
+</table>
+{% endif %}
+
+{% if a.status == "erledigt" %}
+<h2>Erledigt</h2>
+<table>
+  <tr><td class="l">Erledigt am</td><td>{{ a.erledigt_am|date:"d.m.Y H:i" }}</td></tr>
+  {% if a.abschlussnotiz %}<tr><td class="l">Notiz</td><td>{{ a.abschlussnotiz|linebreaksbr }}</td></tr>{% endif %}
+</table>
+{% endif %}
+
+{% if fotos %}
+<h2>Fotos ({{ fotos|length }})</h2>
+{% for f in fotos %}<div class="foto"><img src="{{ f }}"></div>{% endfor %}
+{% endif %}
+
+<h2>Für die Werkstatt</h2>
+<table class="werkstatt">
+  <tr><td>Erledigt am:</td><td>Durch:</td><td>Unterschrift:</td></tr>
+</table>
+<p style="font-size:8pt;color:#666">Bericht erzeugt am {{ erstellt|date:"d.m.Y H:i" }} Uhr</p>
+</body>
+</html>

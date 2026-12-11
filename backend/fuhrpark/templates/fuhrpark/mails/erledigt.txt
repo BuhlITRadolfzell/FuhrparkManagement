@@ -1,0 +1,15 @@
+{% autoescape off %}Hallo {{ a.melder.vorname }},
+
+deine Meldung {{ a.nummer }} ist erledigt:
+
+Fahrzeug: {{ a.fahrzeug.kennzeichen }}
+Thema:    {{ a.kurztext }}
+Erledigt: {{ a.erledigt_am|date:"d.m.Y H:i" }} Uhr
+{% if a.abschlussnotiz %}
+Notiz:
+{{ a.abschlussnotiz }}
+{% endif %}
+Danke für die Meldung!
+
+Diese Nachricht wurde von der Fuhrpark-App erzeugt.
+{% endautoescape %}

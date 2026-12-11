@@ -1,0 +1,12 @@
+{% autoescape off %}Hallo {{ m.vorname }},
+
+jemand möchte ein Handy{% if beschreibung %} ({{ beschreibung }}){% endif %} für dich in der Fuhrpark-App einrichten.
+
+Wenn du das warst, öffne diesen Link bitte auf genau diesem Handy (gültig {{ minuten }} Minuten):
+
+{{ link }}
+
+Wenn du das nicht warst, ignoriere diese Mail einfach. Es passiert dann nichts.
+
+Diese Nachricht wurde von der Fuhrpark-App erzeugt.
+{% endautoescape %}

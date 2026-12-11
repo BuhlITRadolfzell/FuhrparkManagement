@@ -1,0 +1,6 @@
+{% autoescape off %}Hallo {{ n.mitarbeiter.vorname }},
+
+das Fahrzeug {{ n.fahrzeug.kennzeichen }} ist dir nicht mehr zugeordnet. {{ neu.anzeigename }} hat den Schlüssel um {{ n.ende|date:"H:i" }} Uhr gescannt.
+
+Diese Nachricht wurde von der Fuhrpark-App erzeugt.
+{% endautoescape %}

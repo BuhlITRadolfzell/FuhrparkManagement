@@ -1,0 +1,37 @@
+{
+	# Nur Port 8443 ist von außen offen. Das Zertifikat holt der Container "lego"
+	# per DNS-Eintrag bei United Domains; Caddy selbst holt keine Zertifikate.
+	https_port 8443
+	http_port 8080
+	auto_https disable_redirects
+}
+
+{$APP_DOMAIN}:8443 {
+	tls /certs/certificates/{$APP_DOMAIN}.crt /certs/certificates/{$APP_DOMAIN}.key
+
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "geolocation=(), microphone=()"
+		-Server
+	}
+
+	@backend path /api/* /e/* /status/* /verwaltung*
+	handle @backend {
+		reverse_proxy web:8000
+	}
+
+	handle {
+		root * /srv/app
+		@nocache path /sw.js /index.html /manifest.webmanifest
+		header @nocache Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="30">
+<title>Fuhrpark – Wer hat welches Fahrzeug?</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f4f5f7; color: #111; }
+  header { background: #1f3a5f; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  h1 { margin: 0; font-size: 1.3rem; }
+  .zeit { font-size: .9rem; opacity: .85; }
+  main { padding: 16px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .karte { background: #fff; border-radius: 10px; padding: 14px 16px; border-left: 6px solid #9aa5b1; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .karte.frei { border-left-color: #2e7d32; }
+  .karte.vergeben { border-left-color: #1565c0; }
+  .karte.werkstatt, .karte.gesperrt { border-left-color: #c62828; }
+  .kz { font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
+  .modell { color: #555; font-size: .9rem; }
+  .status { margin-top: 8px; font-weight: 600; }
+  .seit { color: #555; font-size: .9rem; }
+  h2 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 1rem; color: #444; }
+  @media (min-width: 1600px) { body { font-size: 1.2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fuhrpark – Wer hat welches Fahrzeug?</h1>
+  <span class="zeit">Stand {{ jetzt|date:"d.m.Y H:i" }} Uhr · {{ vergeben }} von {{ gesamt }} vergeben</span>
+</header>
+<main>
+{% for gruppe in gruppen %}
+  <h2>{{ gruppe.titel }}</h2>
+  {% for z in gruppe.zeilen %}
+  <div class="karte {{ z.klasse }}">
+    <div class="kz">{{ z.fahrzeug.kennzeichen }}</div>
+    <div class="modell">{{ z.fahrzeug.hersteller }} {{ z.fahrzeug.modell }}</div>
+    <div class="status">{{ z.text }}</div>
+    {% if z.nutzung %}<div class="seit">seit {{ z.nutzung.beginn|date:"H:i" }} Uhr{% if z.nutzung.beginn|date:"Ymd" != heute %} ({{ z.nutzung.beginn|date:"d.m." }}){% endif %}</div>{% endif %}
+  </div>
+  {% endfor %}
+{% endfor %}
+</main>
+</body>
+</html>
