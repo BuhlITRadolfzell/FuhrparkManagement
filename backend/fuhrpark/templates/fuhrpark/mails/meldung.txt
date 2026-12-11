@@ -1,0 +1,16 @@
+{% autoescape off %}{% if a.art == "mangel" %}Neue Mängelmeldung{% else %}Neue Kundendienst-Anforderung{% endif %} {{ a.nummer }}{% if a.dringend %} – DRINGEND, Fahrzeug nicht fahrbereit{% endif %}
+
+Fahrzeug:  {{ a.fahrzeug.kennzeichen }} ({{ a.fahrzeug.hersteller }} {{ a.fahrzeug.modell }})
+Gemeldet:  {{ a.melder.anzeigename }}{% if a.melder.handy %}, {{ a.melder.handy }}{% endif %}
+Zeitpunkt: {{ a.erstellt_am|date:"d.m.Y H:i" }} Uhr
+{% if a.art == "mangel" %}Mangel:    {{ a.defekt.gruppe.name }} – {{ a.kurztext }}
+Fahrbereit: {{ a.get_fahrbereit_display }}{% else %}KM-Stand:  {{ a.km_stand }} km
+Wünsche:   {{ a.kd_wuensche|join:", "|default:"keine" }}{% endif %}
+{% if a.bemerkung %}
+Bemerkung:
+{{ a.bemerkung }}
+{% endif %}
+Der vollständige Bericht mit Fotos hängt als PDF an.
+
+Diese Nachricht wurde von der Fuhrpark-App erzeugt.
+{% endautoescape %}

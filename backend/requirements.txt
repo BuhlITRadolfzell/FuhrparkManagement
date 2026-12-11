@@ -1,0 +1,12 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+dj-database-url>=3.0
+psycopg[binary]>=3.2
+gunicorn>=23
+whitenoise>=6.9
+huey>=2.5
+redis>=5
+ldap3>=2.9
+pillow>=11
+weasyprint>=65
+qrcode>=8
