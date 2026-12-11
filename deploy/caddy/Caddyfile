@@ -1,0 +1,41 @@
+{
+	# Nur Port 8443 ist von außen offen. Port 80/443 werden nicht benötigt,
+	# weil Let's Encrypt die Domain per DNS-Eintrag (DNS-01) prüft.
+	https_port 8443
+	http_port 8080
+	auto_https disable_redirects
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN}:8443 {
+	tls {
+		# Anpassen an den DNS-Anbieter, siehe README (Abschnitt "Zertifikat").
+		dns {$DNS_PROVIDER} {$DNS_API_TOKEN}
+	}
+
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "geolocation=(), microphone=()"
+		-Server
+	}
+
+	@backend path /api/* /e/* /status/* /verwaltung*
+	handle @backend {
+		reverse_proxy web:8000
+	}
+
+	handle {
+		root * /srv/app
+		@nocache path /sw.js /index.html /manifest.webmanifest
+		header @nocache Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
